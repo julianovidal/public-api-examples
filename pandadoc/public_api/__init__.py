@@ -1,9 +1,9 @@
 import requests
 from typing import Dict, Any
-from appendix.config import get_config
+from pandadoc.config import get_config
 
 
-class PandaDocBaseAPI:
+class PandaDocPublicAPIBase:
 
     def __init__(self):
         # Get configuration

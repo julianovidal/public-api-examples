@@ -1,8 +1,8 @@
 from typing import Dict, Any, Optional
-from appendix.pandadoc.api import PandaDocBaseAPI
+from pandadoc.public_api import PandaDocPublicAPIBase
 
 
-class PandaDocQuote(PandaDocBaseAPI):
+class PandaDocQuotesAPI(PandaDocPublicAPIBase):
 
     def update_quote(
         self,

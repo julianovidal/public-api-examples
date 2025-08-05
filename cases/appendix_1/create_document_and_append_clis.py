@@ -1,44 +1,7 @@
-import time
-from appendix.config import config
-from appendix.pandadoc.api.documents import PandaDocDocument
-
-
-def append_appendix_image(
-    content_library_item_id: str,
-    document,
-    document_id: str,
-    appendix_name: str,
-    appendix_image_name: str,
-    appendix_image_urls: list[str],
-):
-
-    document_updated = document.append_content_library_item(
-        document_id=document_id,
-        content_library_item_id=content_library_item_id,
-        pages=[
-            {
-                "index": 0,
-                "name": appendix_name,
-            },
-        ],
-    )
-    print(document_updated)
-    texts_block_id = document_updated["block_mapping"]["texts"]
-    images_block_id = document_updated["block_mapping"]["images"]
-
-    for text_block in texts_block_id:
-        text_block_name = text_block["new_name"]
-        document.update_document(
-            document_id=document_id,
-            texts=[{"name": text_block_name, "data": appendix_image_name}],
-        )
-
-    for image_block in images_block_id:
-        image_block_name = image_block["new_name"]
-        document.update_document(
-            document_id=document_id,
-            images=[{"name": image_block_name, "urls": appendix_image_urls}],
-        )
+from pandadoc.config import get_config
+from pandadoc.examples.create_documents import CreateDocumentsExample
+from pandadoc.examples.update_document_table import UpdateDocumentTableExample
+from pandadoc.examples.append_clis import AppendCLIsExample
 
 
 def get_product_row(
@@ -84,33 +47,7 @@ def get_product_row(
     ]
 
 
-def create_document():
-    document = PandaDocDocument()
-    new_document = document.create_document_from_template(
-        template_id=config.pandadoc.template_id,
-        name="Wallside Sales Document - Appendix",
-        recipients=[{"email": "john.doe@example.com", "role": "Client"}],
-        folder_uuid=config.pandadoc.folder_uuid,
-    )
-    print(new_document)
-
-    document_ready = False
-    while not document_ready:
-        print("Waiting for document to be ready, checking status...")
-        document_status = document.get_document_status(new_document["id"])
-        print(document_status)
-        document_ready = document_status["status"] == "document.draft"
-        time.sleep(1)
-
-    print("Document is ready, updating document...")
-    update_document_table(
-        document, new_document["id"], append_product_appendix_images=True
-    )
-
-
-def update_document_table(
-    document: PandaDocDocument, document_id: str, append_product_appendix_images: bool
-):
+def update_document_table(document_id: str, append_product_appendix_images: bool):
     product_1_appendix_image_name = "IMG-APPENDIX-1"
     product_1 = get_product_row(
         product_index=1,
@@ -147,8 +84,9 @@ def update_document_table(
         appendix_image_name=product_3_appendix_image_name,
     )
 
-    document_updated = document.update_document(
-        document_id=document_id,
+    update_document_table_example = UpdateDocumentTableExample()
+    document_updated = update_document_table_example.update_document_table(
+        document_id,
         texts=[{"name": "room_name", "data": "**LIVING ROOM**"}],
         tables=[
             {
@@ -177,10 +115,11 @@ def update_document_table(
     print(document_updated)
 
     if append_product_appendix_images:
+        config = get_config()
         print("Appending product appendix images...")
-        append_appendix_image(
+        append_clis_example = AppendCLIsExample()
+        append_clis_example.append_appendix_image(
             content_library_item_id=config.pandadoc.content_library_item_id,
-            document=document,
             document_id=document_id,
             appendix_name="Appendix-01",
             appendix_image_name=f"**{product_1_appendix_image_name}**",
@@ -189,9 +128,8 @@ def update_document_table(
             ],
         )
 
-        append_appendix_image(
+        append_clis_example.append_appendix_image(
             content_library_item_id=config.pandadoc.content_library_item_id,
-            document=document,
             document_id=document_id,
             appendix_name="Appendix-02",
             appendix_image_name=f"**{product_2_appendix_image_name}**",
@@ -200,9 +138,8 @@ def update_document_table(
             ],
         )
 
-        append_appendix_image(
+        append_clis_example.append_appendix_image(
             content_library_item_id=config.pandadoc.content_library_item_id,
-            document=document,
             document_id=document_id,
             appendix_name="Appendix-03",
             appendix_image_name=f"**{product_3_appendix_image_name}**",
@@ -210,3 +147,23 @@ def update_document_table(
                 "https://images.squarespace-cdn.com/content/v1/58a33fd9725e252227fdb4ce/1496244901928-XJBJOYBIE08XXSMUE23K/SLIDERleft_0000_Layer-2.png?format=750w"
             ],
         )
+
+
+def create_document_and_append_clis():
+    config = get_config()
+
+    create_documents_example = CreateDocumentsExample()
+    document = create_documents_example.create_simple_document_from_template(
+        template_id=config.pandadoc.template_id,
+        name="Wallside Sales Document - Appendix",
+        recipients=[{"email": "john.doe@example.com", "role": "Client"}],
+        folder_uuid=config.pandadoc.folder_uuid,
+    )
+    print(document)
+
+    document_ready = create_documents_example.check_document_status(document["id"])
+    if not document_ready:
+        raise Exception("Document is not ready")
+
+    print("Document is ready, updating document...")
+    update_document_table(document["id"], append_product_appendix_images=True)

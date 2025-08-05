@@ -1,9 +1,9 @@
-from appendix.pandadoc.api.documents import PandaDocDocument
-from appendix.pandadoc.api.quotes import PandaDocQuote
+from pandadoc.public_api.documents import PandaDocDocumentsAPI
+from pandadoc.public_api.quotes import PandaDocQuotesAPI
 
 
 def update_document_quotes(document_id: str):
-    document = PandaDocDocument()
+    document = PandaDocDocumentsAPI()
     document_details = document.get_document_details(document_id)
 
     document_details_pricing_quotes = document_details["pricing"]["quotes"]
@@ -67,7 +67,7 @@ def update_document_quotes(document_id: str):
             }
         ]
 
-        quotes = PandaDocQuote()
+        quotes = PandaDocQuotesAPI()
 
         print("Payload: ", sections)
         response = quotes.update_quote(
